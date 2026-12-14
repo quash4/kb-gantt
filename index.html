@@ -1,134 +1,170 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Project Gantt Tracker</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><title>Keystone · Project Timelines</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-:root{--bg:#fff;--fg:#1d2330;--mut:#6b7385;--line:#e3e6ee;--card:#f5f6fa;--acc:#3b6df0;--ok:#2f9e6b;--bad:#d64545;--warn:#d89b1d;--wk:#f0f2f7;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171a22;--fg:#e6e9f2;--mut:#98a0b5;--line:#2c3140;--card:#20242f;--acc:#6f95ff;--ok:#4cc38a;--bad:#f06a6a;--warn:#e8b13f;--wk:#1d212b;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#171a22;--fg:#e6e9f2;--mut:#98a0b5;--line:#2c3140;--card:#20242f;--acc:#6f95ff;--ok:#4cc38a;--bad:#f06a6a;--warn:#e8b13f;--wk:#1d212b;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.4 "Malgun Gothic","Apple SD Gothic Neo",system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px 14px}
-h1{font-size:17px;margin:0 0 10px}
-.kpis{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.kpi{background:var(--card);border-radius:8px;padding:6px 12px;min-width:90px}.kpi b{display:block;font-size:15px}.kpi span{color:var(--mut);font-size:11px}
-.bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.sp{flex:1}
-button,select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
-button.on{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5;cursor:default}
-.wrap{display:flex;overflow-x:auto;border:1px solid var(--line);border-radius:8px}
-.left{position:sticky;left:0;z-index:2;background:var(--bg);flex:none;border-right:2px solid var(--line)}
+:root{--bg:#f5f6fa;--sf:#fff;--fg:#131722;--mut:#6a7285;--line:#e5e8ef;--acc:#4f46e5;--ok:#10a36a;--bad:#e5484d;--warn:#e8a23a;--wk:#f6f7fb;--sh:0 1px 2px rgba(16,24,40,.05),0 6px 20px rgba(16,24,40,.06);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1117;--sf:#171a22;--fg:#e8eaf2;--mut:#8f97ab;--line:#262b38;--acc:#7c83ff;--ok:#3ccb92;--bad:#f06a6f;--warn:#efb45a;--wk:#1b1f29;--sh:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1117;--sf:#171a22;--fg:#e8eaf2;--mut:#8f97ab;--line:#262b38;--acc:#7c83ff;--ok:#3ccb92;--bad:#f06a6f;--warn:#efb45a;--wk:#1b1f29;--sh:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.45 "Pretendard","Inter","Malgun Gothic","Apple SD Gothic Neo",system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 20px;background:var(--sf);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#6366f1,#4338ca);display:grid;place-items:center;flex:none}
+.brand{font-size:15px;letter-spacing:-.2px;margin-right:6px}.sp{flex:1}
+main{padding:18px 20px 40px}
+.btn,select.pj,.chip,.pi{font:inherit;color:var(--fg);background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:6px 12px;transition:.12s}
+.btn,.chip,select.pj{cursor:pointer}.btn:hover,.chip:hover,select.pj:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.big{padding:10px 16px;font-size:14px}.btn:disabled{opacity:.5;cursor:default}
+.pi.big{padding:10px 12px;font-size:14px}
+.chip{display:flex;align-items:center;gap:7px;padding:3px 12px 3px 4px;border-radius:999px}
+.st{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}.st:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}.st.busy:before{background:var(--warn)}.st.off:before{background:var(--bad)}
+.av{width:22px;height:22px;border-radius:50%;color:#fff;font-size:10px;font-weight:600;display:inline-grid;place-items:center;flex:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--sh)}.kpi span{color:var(--mut);font-size:11.5px}.kpi b{display:block;font-size:20px;letter-spacing:-.4px;margin-top:2px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:inline-flex;background:var(--line);padding:3px;border-radius:10px}.seg button{border:0;background:none;color:var(--mut);font:inherit;font-weight:500;padding:5px 14px;border-radius:8px;cursor:pointer}.seg button.on{background:var(--sf);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);overflow:hidden}
+.wrap{display:flex;overflow-x:auto}.left{background:var(--sf);flex:none;border-right:1px solid var(--line)}
+@media(min-width:1100px){.left{position:sticky;left:0;z-index:2}}
 table{border-collapse:collapse;table-layout:fixed}
-th{height:34px;box-sizing:border-box;font-size:11px;color:var(--mut);text-align:left;padding:0 4px;border-bottom:1px solid var(--line);background:var(--card)}
-td{height:30px;box-sizing:border-box;padding:0 2px;border-bottom:1px solid var(--line)}
-input.c,select.c{width:100%;box-sizing:border-box;height:26px;border:1px solid transparent;background:transparent;color:var(--fg);font:inherit;padding:0 3px;border-radius:4px}
-input.c:hover,input.c:focus,select.c:hover{border-color:var(--line);background:var(--bg)}input.c:focus{outline:2px solid var(--acc)}
-.num{text-align:right}.rn{color:var(--mut);text-align:center}.ro{color:var(--mut);padding:0 4px;white-space:nowrap}
-.x{border:0;background:none;color:var(--mut);padding:0 4px}
-svg text{fill:var(--fg);font-size:11px}svg .m{fill:var(--mut)}
-.wk{fill:var(--wk)}.gl{stroke:var(--line)}.td{stroke:var(--bad);stroke-width:1.5}
-.bTodo{fill:#9aa3b8}.bIn{fill:var(--acc)}.bBlocked{fill:var(--bad)}.bDone{fill:var(--ok)}.pg{fill:#000;opacity:.28}
+th{height:36px;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;font-weight:600;color:var(--mut);text-align:left;padding:0 6px;border-bottom:1px solid var(--line);background:var(--sf)}
+td{height:34px;padding:0 3px;border-bottom:1px solid var(--line)}
+input.c,select.c{width:100%;height:28px;border:1px solid transparent;background:transparent;color:var(--fg);font:inherit;padding:0 5px;border-radius:6px}
+input.c:hover,select.c:hover{border-color:var(--line)}input.c:focus{outline:2px solid var(--acc);background:var(--sf)}
+.num{text-align:right}.rn{color:var(--mut);text-align:center}.ro{color:var(--mut);padding:0 6px;white-space:nowrap}
+.byc{display:flex;align-items:center;gap:6px;padding:0 4px;color:var(--mut);overflow:hidden;white-space:nowrap}
+.x{border:0;background:none;color:var(--mut);cursor:pointer;padding:0 4px}.x:hover{color:var(--bad)}
+svg text{fill:var(--fg);font-size:11.5px}svg .m{fill:var(--mut)}
+.wk{fill:var(--wk)}.gl{stroke:var(--line)}.td{stroke:var(--bad);stroke-width:1.5}.tdc{fill:var(--bad)}
+.bTodo{fill:#a3acbf}.bIn{fill:var(--acc)}.bBlocked{fill:var(--bad)}.bDone{fill:var(--ok)}.pg{fill:#000;opacity:.25}
 .ar{stroke:var(--mut);fill:none}.ah{fill:var(--mut)}
-.note{color:var(--mut);padding:16px 4px}.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
-.tw table{table-layout:auto;width:100%}.tw td,.tw th{padding:4px 8px;height:auto;white-space:nowrap}
+.note{color:var(--mut);padding:24px 6px}.tw{overflow-x:auto}.tw table{table-layout:auto;width:100%}.tw td,.tw th{padding:6px 10px;height:auto;white-space:nowrap}
 .tw td.n{text-align:right}.hot{outline:2px solid var(--acc);outline-offset:-2px}
-.toast{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:14px;background:var(--fg);color:var(--bg);padding:8px 12px;border-radius:8px}
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.ac{width:100%;max-width:380px;background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:32px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:12px;text-align:center}
+.ac .logo{margin:0 auto;width:44px;height:44px;border-radius:12px}.ac h2{margin:6px 0 0;font-size:20px;letter-spacing:-.3px}.ac p{margin:0;color:var(--mut)}
+.toast{position:fixed;bottom:16px;left:16px;background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:10px;z-index:50}
 </style></head><body>
-<h1>Project Gantt Tracker</h1>
-<div id="app"><p class="note">Loading…</p></div>
+<div id="app"><div class="auth"><p style="color:var(--mut)">Loading…</p></div></div>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{getFirestore,doc,collection,setDoc,updateDoc,deleteDoc,onSnapshot}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-// 1) Paste your Firebase web-app config here (Firebase console > Project settings > Your apps). See SETUP.md.
 const firebaseConfig={apiKey:"AIzaSyDt4voR2Fp2beiLg3bIP8doxr7Dl1Hm14s",authDomain:"kb-gantt.firebaseapp.com",projectId:"kb-gantt",appId:"1:702458375643:web:16da0c2800b81d6ade0bfe"};
-const DAY=864e5,$=s=>document.querySelector(s);
+const APP='Keystone',DAY=864e5,$=s=>document.querySelector(s);
 const d2n=s=>Math.round(Date.parse(s+'T00:00:00Z')/DAY),n2d=n=>new Date(n*DAY).toISOString().slice(0,10);
 const today=d2n(new Date().toISOString().slice(0,10));
 const ST=['Todo','In progress','Blocked','Done'],CL={Todo:'bTodo','In progress':'bIn',Blocked:'bBlocked',Done:'bDone'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>'₩'+Math.round(n).toLocaleString('en-US');
-const end=t=>d2n(t.start)+Math.max(t.days,1)-1;
-let needLogin=false,denied=false,db=null,canW=true,tasks=[],loaded=false,view='gantt',zoom=12,dirty=false,armed=null,sc=[0,0],msg='Loading…';
+const fmt=n=>'₩'+Math.round(n).toLocaleString('en-US'),end=t=>d2n(t.start)+Math.max(t.days,1)-1;
+let needLogin=false,denied=false,db=null,canW=true,uid=null,users={},uLoaded=false,projects=[],pid=null,tasks=[],tLoaded=false,view='gantt',zoom=12,filter='all',dirty=false,armed=null,sc=0,pend=0,msg='',editName=false,newProj=false,unsubs=[],unsubT=null;
 function h(t,a={},...k){const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x=='class')e.className=v;else if(x.startsWith('on'))e.addEventListener(x.slice(2),v);else if(x=='list'||x=='title')e.setAttribute(x,v);else if(x in e)e[x]=v;else e.setAttribute(x,v)}k.flat().forEach(c=>{if(c!=null&&c!==false)e.append(c)});return e}
-function toast(m){const t=h('div',{class:'toast'},m);document.body.append(t);setTimeout(()=>t.remove(),3500)}
+const toast=m=>{const t=h('div',{class:'toast'},m);document.body.append(t);setTimeout(()=>t.remove(),3500)};
 const fail=(e,w)=>{if(e.code=='permission-denied'){canW=false;toast('View-only access: your account cannot edit.');render()}else toast(w+': '+(e.code||e.message))};
+const hue=id=>{let x=0;for(const c of String(id))x=(x*31+c.charCodeAt(0))%360;return`hsl(${x} 55% 45%)`};
+const nm=id=>users[id]?.name||'—',av=id=>h('span',{class:'av',style:'background:'+(users[id]?hue(id):'#a3acbf'),title:nm(id)},users[id]?nm(id).trim().slice(0,2).toUpperCase():'–');
+const V=()=>tasks.filter(t=>filter=='all'||(filter=='me'?t.by==uid:t.by==filter)),TP=()=>'projects/'+pid+'/tasks/';
+const setSt=()=>{const e=$('#st');if(!e)return;const off=!navigator.onLine;e.className='st '+(off?'off':pend?'busy':'ok');e.textContent=off?'Offline · will sync when back online':pend?'Saving…':'All changes saved'};
+function logo(){const s=h('span',{class:'logo'});s.innerHTML='<svg viewBox="0 0 20 20" width="16" height="16"><rect x="2" y="3" width="9" height="3.5" rx="1.7" fill="#fff"/><rect x="6" y="8.2" width="12" height="3.5" rx="1.7" fill="#fff"/><rect x="4" y="13.5" width="8" height="3.5" rx="1.7" fill="#fff"/></svg>';return s}
 function plan(list){const by=Object.fromEntries(list.map(t=>[t.id,{...t}])),out={},seen=new Set();
  const go=t=>{if(seen.has(t.id))return;seen.add(t.id);const p=by[t.dep];if(p){go(p);const need=d2n(p.start)+Math.max(p.days,1);if(d2n(t.start)<need){t.start=n2d(need);out[t.id]=t.start}}};
  Object.values(by).forEach(go);return out}
-async function save(id,patch){if(!canW||!db)return;const loc=tasks.map(t=>t.id==id?{...t,...patch}:t),ch=plan(loc);
- try{await db.doc('tasks/'+id).update({...patch,...(ch[id]?{start:ch[id]}:{})});for(const[k,s]of Object.entries(ch))if(k!=id)await db.doc('tasks/'+k).update({start:s})}catch(e){fail(e,'Save failed')}}
+async function save(id,patch){if(!canW||!db)return;const loc=tasks.map(t=>t.id==id?{...t,...patch}:t),ch=plan(loc),P=TP();
+ try{await db.doc(P+id).update({...patch,...(ch[id]?{start:ch[id]}:{})});for(const[k,s]of Object.entries(ch))if(k!=id)await db.doc(P+k).update({start:s})}catch(e){fail(e,'Save failed')}}
 const cyc=(id,from)=>{let c=tasks.find(t=>t.id==from),n=0;while(c&&n++<500){if(c.id==id)return true;c=tasks.find(t=>t.id==c.dep)}return false};
-async function addTask(extra){const o=Math.max(0,...tasks.map(t=>t.order||0))+1,last=tasks[tasks.length-1];
- const t={name:'New task',owner:'',start:last?last.start:n2d(today),days:5,progress:0,status:'Todo',dep:'',budget:0,actual:0,alloc:100,order:o,...extra};
- try{await db.doc('tasks/t'+Date.now().toString(36)).set(t)}catch(e){fail(e,'Could not add')}}
-async function remove(t){try{await db.doc('tasks/'+t.id).delete();for(const x of tasks)if(x.dep==t.id)await db.doc('tasks/'+x.id).update({dep:''})}catch(e){fail(e,'Delete failed')}}
-async function sample(){const S=(i,name,owner,off,days,p,st,dep,b,a)=>db.doc('tasks/s'+i).set({name,owner,start:n2d(today+off),days,progress:p,status:st,dep:dep?'s'+dep:'',budget:b,actual:a,alloc:100,order:i});
- try{await S(1,'Kickoff & requirements','Kim',-10,5,100,'Done',0,2e6,2e6);await S(2,'Design','Lee',-5,10,60,'In progress',1,8e6,5e6);await S(3,'Build','Park',5,15,0,'Todo',2,3e7,0);await S(4,'Security review','Kim',20,5,0,'Todo',3,5e6,0);await S(5,'UAT','Lee',25,7,0,'Todo',4,6e6,0);await S(6,'Go-live',' Kim',32,0,0,'Todo',5,0,0)}catch(e){fail(e,'Sample failed')}}
+async function addTask(){const o=Math.max(0,...tasks.map(t=>t.order||0))+1,last=tasks[tasks.length-1];
+ try{await db.doc(TP()+'t'+Date.now().toString(36)).set({name:'New task',owner:users[uid]?.name||'',start:last?last.start:n2d(today),days:5,progress:0,status:'Todo',dep:'',budget:0,actual:0,alloc:100,order:o,by:uid})}catch(e){fail(e,'Could not add')}}
+async function remove(t){try{await db.doc(TP()+t.id).delete();for(const x of tasks)if(x.dep==t.id)await db.doc(TP()+x.id).update({dep:''})}catch(e){fail(e,'Delete failed')}}
+async function sample(){const S=(i,name,owner,off,days,p,st,dep,b,a)=>db.doc(TP()+'s'+i).set({name,owner,start:n2d(today+off),days,progress:p,status:st,dep:dep?'s'+dep:'',budget:b,actual:a,alloc:100,order:i,by:uid});
+ try{await S(1,'Kickoff & requirements','Kim',-10,5,100,'Done',0,2e6,2e6);await S(2,'Design','Lee',-5,10,60,'In progress',1,8e6,5e6);await S(3,'Build','Park',5,15,0,'Todo',2,3e7,0);await S(4,'Security review','Kim',20,5,0,'Todo',3,5e6,0);await S(5,'UAT','Lee',25,7,0,'Todo',4,6e6,0);await S(6,'Go-live','Kim',32,0,0,'Todo',5,0,0)}catch(e){fail(e,'Sample failed')}}
+async function mk(n){n=n.trim();if(!n)return;const id='p'+Date.now().toString(36);try{await db.doc('projects/'+id).set({name:n,by:uid});newProj=false;pick(id)}catch(e){fail(e,'Could not create project')}}
+function pick(id){pid=id;try{localStorage.setItem('kg_pid',id)}catch(e){}subTasks()}
+function subTasks(){unsubT&&unsubT();unsubT=null;tasks=[];tLoaded=false;if(!pid){render();return}
+ unsubT=db.collection('projects/'+pid+'/tasks').onSnapshot(q=>{tasks=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));tLoaded=true;sched()},lerr);render()}
 function F(t,key,type,extra={}){const i=h('input',{type,value:t[key]??'',disabled:!canW,class:'c'+(type=='number'?' num':''),...extra});
  i.addEventListener('change',()=>{let x=i.value;if(type=='number'){x=Math.max(0,+x||0);if(key=='progress')x=Math.min(100,x)}if(type=='date'&&!x){i.value=t.start;return}save(t.id,{[key]:x})});return i}
 function predCell(t){const cur=tasks.find(x=>x.id==t.dep),i=h('input',{type:'number',class:'c num',disabled:!canW,value:cur?tasks.indexOf(cur)+1:'',title:'Predecessor row # (finish-to-start)'});
  i.addEventListener('change',()=>{const n=+i.value;if(!n){save(t.id,{dep:''});return}const g=tasks[n-1];if(!g||g.id==t.id||cyc(t.id,g.id)){toast('Invalid predecessor');i.value=cur?tasks.indexOf(cur)+1:'';return}save(t.id,{dep:g.id})});return i}
-function kpis(){const T=tasks.length,dw=tasks.reduce((s,t)=>s+Math.max(t.days,1),0),pr=dw?tasks.reduce((s,t)=>s+Math.max(t.days,1)*t.progress,0)/dw:0,B=tasks.reduce((s,t)=>s+t.budget,0),A=tasks.reduce((s,t)=>s+t.actual,0),od=tasks.filter(t=>t.status!='Done'&&end(t)<today).length,bl=tasks.filter(t=>t.status=='Blocked').length;
- const k=(a,b)=>h('div',{class:'kpi'},h('b',{},a),h('span',{},b));
- return h('div',{class:'kpis'},k(T,'tasks'),k(pr.toFixed(0)+'%','complete'),k(fmt(B),'budget'),k(fmt(A),'actual'+(B?' ('+(A/B*100).toFixed(0)+'%)':'')),k(od,'overdue'),k(bl,'blocked'))}
+function kpis(){const vs=V(),dw=vs.reduce((s,t)=>s+Math.max(t.days,1),0),pr=dw?vs.reduce((s,t)=>s+Math.max(t.days,1)*t.progress,0)/dw:0,B=vs.reduce((s,t)=>s+t.budget,0),A=vs.reduce((s,t)=>s+t.actual,0);
+ const k=(l,v)=>h('div',{class:'kpi'},h('span',{},l),h('b',{},v));
+ return h('div',{class:'kpis'},k('Tasks',vs.length),k('Complete',pr.toFixed(0)+'%'),k('Budget',fmt(B)),k('Actual'+(B?' · '+(A/B*100).toFixed(0)+'%':''),fmt(A)),k('Overdue',vs.filter(t=>t.status!='Done'&&end(t)<today).length),k('Blocked',vs.filter(t=>t.status=='Blocked').length))}
 function bar(){const b=(v,l)=>h('button',{class:view==v?'on':'',onclick:()=>{view=v;render()}},l);
- const z=h('select',{onchange:e=>{zoom=+e.target.value;render()}},[['24','Day'],['12','Week'],['4','Month']].map(([v,l])=>h('option',{value:v,selected:+v==zoom},l)));
- return h('div',{class:'bar'},b('gantt','Gantt'),b('load','Workload'),b('budget','Budget'),h('span',{class:'sp'}),view=='gantt'?z:null,
-  canW?h('button',{onclick:()=>addTask()},'+ Task'):h('span',{class:'ro'},'View only'),
-  canW&&!tasks.length?h('button',{onclick:sample},'Load sample'):null,h('button',{onclick:exportCsv},'Export CSV'),h('button',{title:auth.currentUser?.email||'',onclick:()=>signOut(auth)},'Sign out'))}
-async function exportCsv(){try{const q=v=>'"'+String(v).replace(/"/g,'""')+'"',r=[['#','Task','Owner','Start','End','Days','Progress','Status','Pred','Budget','Actual','Alloc%']];
- tasks.forEach((t,i)=>r.push([i+1,t.name,t.owner,t.start,n2d(end(t)),t.days,t.progress,t.status,tasks.findIndex(x=>x.id==t.dep)+1||'',t.budget,t.actual,t.alloc]));
+ const z=h('select',{class:'pj',onchange:e=>{zoom=+e.target.value;render()}},[['24','Day'],['12','Week'],['4','Month']].map(([v,l])=>h('option',{value:v,selected:+v==zoom},l)));
+ const f=h('select',{class:'pj',onchange:e=>{filter=e.target.value;render()}},h('option',{value:'all'},'Everyone'),h('option',{value:'me',selected:filter=='me'},'My tasks'),Object.entries(users).filter(([k])=>k!=uid).map(([k,u])=>h('option',{value:k,selected:filter==k},'Added by '+u.name)));
+ return h('div',{class:'bar'},h('div',{class:'seg'},b('gantt','Timeline'),b('load','Workload'),b('budget','Budget')),f,view=='gantt'?z:null,h('span',{class:'sp'}),
+  canW?h('button',{class:'btn pri',onclick:addTask},'+ Task'):h('span',{class:'ro'},'View only'),canW&&!tasks.length?h('button',{class:'btn',onclick:sample},'Load sample'):null,h('button',{class:'btn',onclick:exportCsv},'Export CSV'))}
+function exportCsv(){try{const q=v=>'"'+String(v).replace(/"/g,'""')+'"',r=[['#','Task','Owner','Added by','Start','End','Days','Progress','Status','Pred','Budget','Actual','Alloc%']];
+ tasks.forEach((t,i)=>r.push([i+1,t.name,t.owner,nm(t.by),t.start,n2d(end(t)),t.days,t.progress,t.status,tasks.findIndex(x=>x.id==t.dep)+1||'',t.budget,t.actual,t.alloc]));
  const a=h('a',{href:URL.createObjectURL(new Blob(['\ufeff'+r.map(x=>x.map(q).join(',')).join('\n')],{type:'text/csv'})),download:'tasks.csv'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)}catch(e){toast('Export failed')}}
-function gantt(){if(!tasks.length)return h('p',{class:'note'},canW?'No tasks yet. Add one, or load the sample project.':'No tasks yet.');
- const owners=[...new Set(tasks.map(t=>t.owner).filter(Boolean))];
- const dl=h('datalist',{id:'ow'},owners.map(o=>h('option',{value:o})));
- const cols=[28,200,80,118,50,86,50,100,44,92,92,50,26];
- const hd=['#','Task','Owner','Start','Days','End','%','Status','Pred','Budget','Actual','Load%',''];
+function gantt(){const vs=V();
+ if(!tasks.length)return h('p',{class:'note'},canW?'No tasks yet. Add a task, or load the sample project.':'No tasks yet.');
+ if(!vs.length)return h('p',{class:'note'},'No tasks match this filter.');
+ const names=[...new Set([...tasks.map(t=>t.owner),...Object.values(users).map(u=>u.name)].filter(Boolean))],dl=h('datalist',{id:'ow'},names.map(o=>h('option',{value:o})));
+ const cols=[30,190,84,124,114,50,84,48,104,44,92,92,50,28],hd=['#','Task','Owner','Added by','Start','Days','End','%','Status','Pred','Budget','Actual','Load%',''];
  const tb=h('table',{},h('colgroup',{},cols.map(w=>h('col',{style:'width:'+w+'px'}))),h('thead',{},h('tr',{},hd.map(x=>h('th',{},x)))),
-  h('tbody',{},tasks.map((t,i)=>{const dx=h('button',{class:'x',disabled:!canW,title:'Delete'},armed==t.id?'sure?':'✕');
+  h('tbody',{},vs.map(t=>{const dx=h('button',{class:'x',disabled:!canW,title:'Delete'},armed==t.id?'sure?':'✕');
    dx.onclick=()=>{if(armed==t.id){armed=null;remove(t)}else{armed=t.id;dx.textContent='sure?';setTimeout(()=>{if(armed==t.id){armed=null;dx.textContent='✕'}},3000)}};
    const ss=h('select',{class:'c',disabled:!canW,onchange:e=>save(t.id,{status:e.target.value,...(e.target.value=='Done'?{progress:100}:{})})},ST.map(s=>h('option',{value:s,selected:s==t.status},s)));
-   return h('tr',{},h('td',{class:'rn'},i+1),h('td',{},F(t,'name','text')),h('td',{},F(t,'owner','text',{list:'ow'})),h('td',{},F(t,'start','date')),h('td',{},F(t,'days','number')),
+   return h('tr',{},h('td',{class:'rn'},tasks.indexOf(t)+1),h('td',{},F(t,'name','text')),h('td',{},F(t,'owner','text',{list:'ow'})),h('td',{},h('div',{class:'byc'},av(t.by),nm(t.by))),h('td',{},F(t,'start','date')),h('td',{},F(t,'days','number')),
     h('td',{class:'ro'},n2d(end(t))),h('td',{},F(t,'progress','number')),h('td',{},ss),h('td',{},predCell(t)),h('td',{},F(t,'budget','number')),h('td',{},F(t,'actual','number')),h('td',{},F(t,'alloc','number')),h('td',{},dx))})));
- const min=Math.min(today,...tasks.map(t=>d2n(t.start)))-7,max=Math.max(today+30,...tasks.map(end))+14,X=n=>(n-min)*zoom,RH=30,HH=34,W=X(max+1),H=HH+tasks.length*RH;
+ const min=Math.min(today,...vs.map(t=>d2n(t.start)))-7,max=Math.max(today+30,...vs.map(end))+14,X=n=>(n-min)*zoom,RH=34,HH=36,W=X(max+1),H=HH+vs.length*RH;
  let s=`<svg width="${W}" height="${H}">`;
  for(let n=min;n<=max;n++){const dw=(n+4)%7,x=X(n),dt=new Date(n*DAY);
   if(zoom>=8&&(dw==0||dw==6))s+=`<rect class="wk" x="${x}" y="${HH}" width="${zoom}" height="${H-HH}"/>`;
-  if(dt.getUTCDate()==1||n==min){s+=`<line class="gl" x1="${x}" x2="${x}" y1="0" y2="${H}"/><text class="m" x="${x+4}" y="13">${dt.toISOString().slice(0,7)}</text>`}
-  if(dw==1&&zoom>=4&&zoom<24)s+=`<line class="gl" x1="${x}" x2="${x}" y1="${HH-10}" y2="${H}"/>`;
-  if(zoom>=24)s+=`<text class="m" x="${x+3}" y="28">${dt.getUTCDate()}</text>`;else if(dw==1&&zoom>=8)s+=`<text class="m" x="${x+3}" y="28">${dt.getUTCDate()}</text>`}
- for(let i=0;i<=tasks.length;i++)s+=`<line class="gl" x1="0" x2="${W}" y1="${HH+i*RH}" y2="${HH+i*RH}"/>`;
- tasks.forEach((t,i)=>{const st=d2n(t.start),y=HH+i*RH,x=X(st),w=Math.max(t.days,1)*zoom,cl=CL[t.status]||'bTodo',lbl=esc(t.name+(t.owner?' · '+t.owner:''));
-  if(t.days==0){s+=`<polygon class="${cl}" points="${x+zoom/2},${y+6} ${x+zoom/2+9},${y+15} ${x+zoom/2},${y+24} ${x+zoom/2-9},${y+15}"/><text x="${x+zoom/2+14}" y="${y+19}">${lbl}</text>`}
-  else s+=`<rect class="${cl}" x="${x}" y="${y+6}" width="${w}" height="18" rx="4"/><rect class="pg" x="${x}" y="${y+6}" width="${w*t.progress/100}" height="18" rx="4"/><text x="${x+w+6}" y="${y+19}">${lbl}</text>`;
-  const j=tasks.findIndex(p=>p.id==t.dep);if(j>=0){const p=tasks[j],x1=X(end(p)+1)-(p.days==0?zoom/2-9:0),y1=HH+j*RH+15,y2=y+15;s+=`<path class="ar" d="M${x1} ${y1} h6 V${y2} H${x-2}"/><polygon class="ah" points="${x},${y2} ${x-6},${y2-3} ${x-6},${y2+3}"/>`}});
- s+=`<line class="td" x1="${X(today)+zoom/2}" x2="${X(today)+zoom/2}" y1="0" y2="${H}"/></svg>`;
+  if(dt.getUTCDate()==1||n==min)s+=`<line class="gl" x1="${x}" x2="${x}" y1="0" y2="${H}"/><text class="m" x="${x+6}" y="14">${dt.toISOString().slice(0,7)}</text>`;
+  if(dw==1&&zoom>=4&&zoom<24)s+=`<line class="gl" x1="${x}" x2="${x}" y1="${HH-12}" y2="${H}"/>`;
+  if(zoom>=24||(dw==1&&zoom>=8))s+=`<text class="m" x="${x+3}" y="29">${dt.getUTCDate()}</text>`}
+ for(let i=0;i<=vs.length;i++)s+=`<line class="gl" x1="0" x2="${W}" y1="${HH+i*RH}" y2="${HH+i*RH}"/>`;
+ vs.forEach((t,i)=>{const x=X(d2n(t.start)),y=HH+i*RH,w=Math.max(t.days,1)*zoom,cl=CL[t.status]||'bTodo',lbl=esc(t.name+(t.owner?' · '+t.owner:''));
+  if(t.days==0)s+=`<polygon class="${cl}" points="${x+zoom/2},${y+8} ${x+zoom/2+9},${y+17} ${x+zoom/2},${y+26} ${x+zoom/2-9},${y+17}"/><text x="${x+zoom/2+15}" y="${y+21}">${lbl}</text>`;
+  else s+=`<rect class="${cl}" x="${x}" y="${y+8}" width="${w}" height="18" rx="6"/><rect class="pg" x="${x}" y="${y+8}" width="${w*t.progress/100}" height="18" rx="6"/><text x="${x+w+7}" y="${y+21}">${lbl}</text>`;
+  const j=vs.findIndex(p=>p.id==t.dep);if(j>=0){const p=vs[j],x1=X(end(p)+1)-(p.days==0?zoom/2-9:0),y1=HH+j*RH+17,y2=y+17;s+=`<path class="ar" d="M${x1} ${y1} h6 V${y2} H${x-2}"/><polygon class="ah" points="${x},${y2} ${x-6},${y2-3} ${x-6},${y2+3}"/>`}});
+ const tx=X(today)+zoom/2;s+=`<line class="td" x1="${tx}" x2="${tx}" y1="6" y2="${H}"/><circle class="tdc" cx="${tx}" cy="6" r="4"/></svg>`;
  const right=h('div',{style:'flex:none'});right.innerHTML=s;
- return h('div',{},dl,h('div',{class:'wrap'},h('div',{class:'left'},tb),right))}
-function workload(){const act=tasks.filter(t=>t.status!='Done');if(!act.length)return h('p',{class:'note'},'No open tasks.');
+ return h('div',{class:'card'},dl,h('div',{class:'wrap'},h('div',{class:'left'},tb),right))}
+function workload(){const act=V().filter(t=>t.status!='Done');if(!act.length)return h('p',{class:'note'},'No open tasks.');
  const mon=n=>n-((n+3)%7);let a=mon(Math.min(...act.map(t=>d2n(t.start)))),b=Math.max(...act.map(end));b=Math.min(b,a+7*52);
  const wk=[];for(let w=a;w<=b;w+=7)wk.push(w);const ow={};
  act.forEach(t=>{const o=t.owner||'(unassigned)';ow[o]=ow[o]||wk.map(()=>0);for(let n=d2n(t.start);n<=end(t);n++){const dw=(n+4)%7,wi=(mon(n)-a)/7;if(dw>=1&&dw<=5&&wi>=0&&wi<wk.length)ow[o][wi]+=8*t.alloc/100}});
- const col=u=>u>1?'rgba(220,70,70,.4)':u>.8?'rgba(230,170,40,.4)':u>0?'rgba(60,170,110,.3)':'';
- return h('div',{},h('p',{class:'note'},'Planned hours per person per week (open tasks, Mon–Fri, 8h × Load%). Capacity 40h. Red = over capacity.'),
-  h('div',{class:'tw'},h('table',{},h('thead',{},h('tr',{},h('th',{},'Owner'),wk.map(w=>h('th',{class:today>=w&&today<w+7?'hot':''},n2d(w).slice(5))))),
+ const col=u=>u>1?'rgba(229,72,77,.35)':u>.8?'rgba(232,162,58,.35)':u>0?'rgba(16,163,106,.25)':'';
+ return h('div',{},h('p',{class:'note',style:'padding-top:0'},'Planned hours per person per week (open tasks, Mon–Fri, 8h × Load%). Capacity 40h; red = over capacity.'),
+  h('div',{class:'card tw'},h('table',{},h('thead',{},h('tr',{},h('th',{},'Owner'),wk.map(w=>h('th',{class:today>=w&&today<w+7?'hot':''},n2d(w).slice(5))))),
   h('tbody',{},Object.entries(ow).map(([o,r])=>h('tr',{},h('td',{},o),r.map(v=>h('td',{class:'n',style:'background:'+col(v/40)},v?v:'')))))))) }
-function budget(){const g={};tasks.forEach(t=>{const o=t.owner||'(unassigned)',r=g[o]=g[o]||{b:0,a:0,f:0},p=t.progress/100;r.b+=t.budget;r.a+=t.actual;r.f+=p>0?Math.max(t.actual,t.actual/p):Math.max(t.budget,t.actual)});
+function budget(){const g={};V().forEach(t=>{const o=t.owner||'(unassigned)',r=g[o]=g[o]||{b:0,a:0,f:0},p=t.progress/100;r.b+=t.budget;r.a+=t.actual;r.f+=p>0?Math.max(t.actual,t.actual/p):Math.max(t.budget,t.actual)});
  const rows=Object.entries(g),T=rows.reduce((s,[,r])=>({b:s.b+r.b,a:s.a+r.a,f:s.f+r.f}),{b:0,a:0,f:0});
  const tr=(o,r,bold)=>h('tr',{style:bold?'font-weight:700':''},h('td',{},o),h('td',{class:'n'},fmt(r.b)),h('td',{class:'n'},fmt(r.a)),h('td',{class:'n'},r.b?(r.a/r.b*100).toFixed(0)+'%':'–'),h('td',{class:'n'},fmt(r.f)),h('td',{class:'n',style:'color:var(--'+(r.f>r.b?'bad':'ok')+')'},fmt(r.b-r.f)));
- return h('div',{},h('p',{class:'note'},'Forecast = actual ÷ progress per task (budget if not started). Variance = budget − forecast.'),
-  h('div',{class:'tw'},h('table',{},h('thead',{},h('tr',{},['Owner','Budget','Actual','Used','Forecast','Variance'].map(x=>h('th',{},x)))),h('tbody',{},rows.map(([o,r])=>tr(o,r)),tr('Total',T,true)))))}
-function render(){dirty=false;const app=$('#app'),w=$('.wrap');if(w)sc=[w.scrollLeft,w.scrollTop];app.replaceChildren();
- if(!loaded){app.append(h('p',{class:'note'},msg),needLogin?h('button',{class:'on',onclick:login},'Sign in with Google'):null,denied?h('button',{onclick:()=>signOut(auth)},'Sign out'):null);return}
- app.append(kpis(),bar(),view=='gantt'?gantt():view=='load'?workload():budget());const w2=$('.wrap');if(w2)w2.scrollLeft=sc[0]}
+ return h('div',{},h('p',{class:'note',style:'padding-top:0'},'Forecast = actual ÷ progress per task (budget if not started). Variance = budget − forecast.'),
+  h('div',{class:'card tw'},h('table',{},h('thead',{},h('tr',{},['Owner','Budget','Actual','Used','Forecast','Variance'].map(x=>h('th',{},x)))),h('tbody',{},rows.map(([o,r])=>tr(o,r)),tr('Total',T,true)))))}
+const card=(...k)=>h('div',{class:'auth'},h('div',{class:'ac'},logo(),...k));
+function nameForm(){const cur=users[uid]?.name||'',i=h('input',{class:'pi big',value:cur,placeholder:'e.g. Min-jun Kim',maxlength:30});
+ const go=async()=>{const n=i.value.trim();if(!n)return;try{await db.doc('users/'+uid).set({name:n,email:auth.currentUser.email});editName=false;render()}catch(e){fail(e,'Could not save name')}};
+ i.addEventListener('keydown',e=>{if(e.key=='Enter')go()});setTimeout(()=>i.focus());
+ return card(h('h2',{},cur?'Display name':'Choose your display name'),h('p',{},'Shown next to every task you add, so teammates can see who created what.'),i,h('button',{class:'btn pri big',onclick:go},'Save'),editName&&cur?h('button',{class:'btn',onclick:()=>{editName=false;render()}},'Cancel'):null)}
+function top(){let np=null;
+ if(newProj){const i=h('input',{class:'pi',placeholder:'Project name',maxlength:60});i.addEventListener('keydown',e=>{if(e.key=='Enter')mk(i.value);if(e.key=='Escape'){newProj=false;render()}});setTimeout(()=>i.focus());
+  np=[i,h('button',{class:'btn pri',onclick:()=>mk(i.value)},'Create'),h('button',{class:'btn',onclick:()=>{newProj=false;render()}},'Cancel')]}
+ return h('header',{class:'top'},logo(),h('b',{class:'brand'},APP),projects.length?h('select',{class:'pj',onchange:e=>pick(e.target.value)},projects.map(p=>h('option',{value:p.id,selected:p.id==pid},p.name))):null,
+  canW&&!newProj?h('button',{class:'btn',onclick:()=>{newProj=true;render()}},'+ New project'):null,np,h('span',{class:'sp'}),h('span',{id:'st',class:'st'}),
+  h('button',{class:'chip',title:'Change display name',onclick:()=>{editName=true;render()}},av(uid),users[uid]?.name||'Set name'),h('button',{class:'btn',onclick:()=>signOut(auth)},'Sign out'))}
+function render(){dirty=false;const app=$('#app'),w=$('.wrap');if(w)sc=w.scrollLeft;app.replaceChildren();
+ if(needLogin){app.append(card(h('h2',{},APP),h('p',{},'Project timelines for your team.'),h('button',{class:'btn pri big',onclick:login},'Continue with Google'),msg?h('p',{},msg):null));return}
+ if(denied){app.append(card(h('h2',{},'Access required'),h('p',{},msg),h('button',{class:'btn big',onclick:()=>signOut(auth)},'Sign out')));return}
+ if(!uLoaded){app.append(card(h('p',{},msg||'Loading…')));return}
+ if((canW&&!users[uid]?.name)||editName){app.append(nameForm());return}
+ const main=h('main',{},!projects.length?h('p',{class:'note'},canW?'No projects yet. Click “+ New project” to create the first one.':'No projects yet.'):!tLoaded?h('p',{class:'note'},'Loading…'):[kpis(),bar(),view=='gantt'?gantt():view=='load'?workload():budget()]);
+ app.append(top(),main);const w2=$('.wrap');if(w2)w2.scrollLeft=sc;setSt()}
 document.addEventListener('focusout',()=>{if(dirty)setTimeout(()=>{if(!$('#app').contains(document.activeElement))render()},0)});
-function sched(){const a=document.activeElement;if(a&&$('#app').contains(a)&&/INPUT|SELECT/.test(a.tagName)){dirty=true}else render()}
+addEventListener('online',setSt);addEventListener('offline',setSt);
+function sched(){const a=document.activeElement;if(a&&$('#app').contains(a)&&/INPUT|SELECT/.test(a.tagName))dirty=true;else render()}
 const fbApp=initializeApp(firebaseConfig),auth=getAuth(fbApp),fs=getFirestore(fbApp);
 const login=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>{msg='Sign-in failed: '+(e.code||e.message);render()});
-db={doc:p=>{const r=doc(fs,p);return{set:x=>setDoc(r,x),update:x=>updateDoc(r,x),delete:()=>deleteDoc(r)}},
+const W=p=>{pend++;setSt();return p.finally(()=>{pend--;setSt()})};
+db={doc:p=>{const r=doc(fs,p);return{set:x=>W(setDoc(r,x)),update:x=>W(updateDoc(r,x)),delete:()=>W(deleteDoc(r))}},
  collection:n=>({onSnapshot:(ok,er)=>onSnapshot(collection(fs,n),q=>ok({docs:q.docs.map(d=>({id:d.id,data:()=>d.data()}))}),er)})};
-let unsub=null;
-onAuthStateChanged(auth,u=>{unsub&&unsub();unsub=null;loaded=false;denied=false;canW=true;tasks=[];
- if(!u){needLogin=true;msg='Sign in with your Google account to continue.';render();return}
+function lerr(e){denied=e.code=='permission-denied';msg=denied?(auth.currentUser?.email+' is not on the access list.'):'Could not load: '+(e.code||e.message);uLoaded=false;render()}
+onAuthStateChanged(auth,u=>{unsubs.forEach(f=>f());unsubs=[];unsubT&&unsubT();unsubT=null;uid=u?.uid||null;users={};uLoaded=false;projects=[];pid=null;tasks=[];tLoaded=false;denied=false;canW=true;editName=false;newProj=false;
+ if(!u){needLogin=true;msg='';render();return}
  needLogin=false;msg='Loading…';render();
- unsub=db.collection('tasks').onSnapshot(q=>{tasks=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));loaded=true;sched()},
-  e=>{denied=e.code=='permission-denied';msg=denied?(u.email+' is not on the access list.'):'Could not load: '+(e.code||e.message);render()})});
+ unsubs=[db.collection('users').onSnapshot(q=>{users={};q.docs.forEach(d=>users[d.id]=d.data());uLoaded=true;sched()},lerr),
+  db.collection('projects').onSnapshot(q=>{projects=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.name).localeCompare(b.name));
+   if(!projects.some(p=>p.id==pid)){let s=null;try{s=localStorage.getItem('kg_pid')}catch(e){}pid=projects.some(p=>p.id==s)?s:projects[0]?.id||null;subTasks()}else sched()},lerr)]});
 </script></body></html>
