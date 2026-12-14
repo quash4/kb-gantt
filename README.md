@@ -1,2 +1,3 @@
 # kb-gantt
-Gantt Chart
+
+## Attempt to emulate functionalities of Asana 
